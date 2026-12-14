@@ -17,6 +17,8 @@ function fixedThemeContext(mode: AppResolvedMode): AppThemeContextValue {
     mode,
     resolvedMode: mode,
     setMode: ignoreThemeChange,
+    palette: "raft",
+    setPalette: ignoreThemeChange,
   };
 }
 

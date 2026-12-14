@@ -39,8 +39,7 @@ test("iOS standalone chrome follows the Raft Design System buckets: frame on tab
     /const isMobileTabRoot = mobileShowSidebarInline \|\| \(!isDesktop && isTasksRoute\)/,
   );
   assert.match(layout, /const mobileDetailChrome = !isDesktop && !isMobileTabRoot;/);
-  assert.match(layout, /resolvedMode === "dark" \? RAFT_DARK_PAPER_CHROME_COLOR : RAFT_LIGHT_PAPER_CHROME_COLOR/);
-  assert.match(layout, /resolvedMode === "dark" \? RAFT_DARK_THEME_CHROME_COLOR : RAFT_LIGHT_THEME_CHROME_COLOR/);
+  assert.match(layout, /appThemeChromeColor\(resolvedMode, palette, mobileDetailChrome\)/);
   assert.match(
     layout,
     /const shellBackgroundColor = isDesktop \? undefined : mobileDetailChrome \? "var\(--layer-canvas\)" : "var\(--layer-frame\)";/,

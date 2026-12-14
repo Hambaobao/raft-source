@@ -1,7 +1,6 @@
 import type { ThemeMode } from "@botiverse/raft-ui";
 
-// Raft web runs on the Raft Design System in a light and a dark mode; the only
-// appearance choice is the mode.
+// Appearance mode and color palette are independent device preferences.
 
 /**
  * Storage keys. Older builds persisted a mixed family+mode preset under
@@ -16,8 +15,12 @@ export const APP_THEME_PRESET_STORAGE_KEY_PREFIX = "raft:theme-preset:v1:";
 export type AppAppearanceMode = ThemeMode;
 export type AppResolvedMode = Exclude<AppAppearanceMode, "system">;
 
+export type AppColorPalette = "raft" | "solarized";
+
 export interface AppThemePreferences {
   mode: AppAppearanceMode;
+  /** Missing on existing devices: keep the original Raft palette. */
+  palette?: AppColorPalette;
 }
 
 export const DEFAULT_APP_THEME_PREFERENCES: AppThemePreferences = { mode: "system" };
@@ -32,20 +35,29 @@ const LEGACY_PRESET_MODES: Record<string, AppAppearanceMode> = {
   "elegant-system": "system",
 };
 
+export function isAppColorPalette(value: unknown): value is AppColorPalette {
+  return value === "raft" || value === "solarized";
+}
+
 export function isAppAppearanceMode(value: unknown): value is AppAppearanceMode {
   return value === "light" || value === "dark" || value === "system";
 }
 
 /**
  * A stored record is usable when it names a mode. Records written by the
- * two-axis build also carry theme ids; those no longer select anything.
+ * older two-axis build also carry theme ids; those remain ignored.
  */
 export function isAppThemePreferences(value: unknown): value is AppThemePreferences {
-  return !!value && typeof value === "object" && isAppAppearanceMode((value as { mode?: unknown }).mode);
+  if (!value || typeof value !== "object") return false;
+  const candidate = value as { mode?: unknown; palette?: unknown };
+  return isAppAppearanceMode(candidate.mode) && (candidate.palette === undefined || isAppColorPalette(candidate.palette));
 }
 
 export function normalizeAppThemePreferences(value: unknown): AppThemePreferences | null {
-  return isAppThemePreferences(value) ? { mode: value.mode } : null;
+  if (!value || typeof value !== "object") return null;
+  const { mode, palette } = value as { mode?: unknown; palette?: unknown };
+  if (!isAppAppearanceMode(mode)) return null;
+  return { mode, ...(palette === "solarized" ? { palette: "solarized" as const } : {}) };
 }
 
 export function preferencesFromLegacyPreset(preset: unknown): AppThemePreferences | null {

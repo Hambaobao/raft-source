@@ -8,7 +8,7 @@ import {
   APP_THEME_STORAGE_KEY,
   DEFAULT_APP_THEME_PREFERENCES,
 } from "../src/theme/appTheme";
-import { RAFT_DARK_THEME_CHROME_COLOR, RAFT_LIGHT_THEME_CHROME_COLOR } from "../src/theme/appThemeChrome";
+import { appThemeChromeColor, RAFT_DARK_THEME_CHROME_COLOR, RAFT_LIGHT_THEME_CHROME_COLOR } from "../src/theme/appThemeChrome";
 
 function executeBootstrap({
   storageEntries,
@@ -32,10 +32,14 @@ function executeBootstrap({
     style: {} as Record<string, string>,
   };
   const themeColor = { content: "#FFD440" };
+  const icons = [{ id: "", media: "" }, { id: "solarized-favicon", media: "not all" }];
   const script = readFileSync(new URL("../public/app-theme-bootstrap.js", import.meta.url), "utf8");
   vm.runInNewContext(script, {
     document: {
       documentElement: root,
+      querySelectorAll(selector: string) {
+        return selector === 'link[rel="icon"]' ? icons : [];
+      },
       querySelector(selector: string) {
         return selector === 'meta[name="theme-color"]' ? themeColor : null;
       },
@@ -58,7 +62,7 @@ function executeBootstrap({
       return { matches: systemDark };
     },
   });
-  return { classes, root, script, storageEntries, themeColor };
+  return { classes, root, script, storageEntries, themeColor, icons };
 }
 
 test("the bootstrap is the served public script with no deployment or account input", () => {
@@ -170,4 +174,43 @@ test("corrupt device storage falls back to the system default", () => {
   });
 
   assert.equal(classes.has("dark"), true);
+});
+
+
+test("Solarized applies before hydration and its chrome agrees with the application in every mode", () => {
+  for (const mode of ["light", "dark", "system"] as const) {
+    for (const systemDark of [false, true]) {
+      const result = executeBootstrap({
+        storageEntries: { [APP_THEME_PREFERENCES_STORAGE_KEY]: JSON.stringify({ mode, palette: "solarized" }) },
+        systemDark,
+      });
+      const resolved = mode === "system" ? (systemDark ? "dark" : "light") : mode;
+      assert.equal(result.classes.has("solarized"), true);
+      assert.equal(result.classes.has(resolved), true);
+      assert.equal(result.themeColor.content, appThemeChromeColor(resolved, "solarized"));
+      assert.equal(appThemeChromeColor(resolved, "solarized", true), resolved === "dark" ? "#002B36" : "#FFFBF2");
+    }
+  }
+});
+
+test("an unknown palette retains a valid appearance mode without opting in", () => {
+  const result = executeBootstrap({
+    storageEntries: { [APP_THEME_PREFERENCES_STORAGE_KEY]: JSON.stringify({ mode: "dark", palette: "missing" }) },
+  });
+  assert.equal(result.classes.has("dark"), true);
+  assert.equal(result.classes.has("solarized"), false);
+  assert.equal(result.themeColor.content, RAFT_DARK_THEME_CHROME_COLOR);
+});
+
+
+test("first paint selects only the favicon for the saved palette", () => {
+  for (const palette of ["raft", "solarized"]) {
+    for (const mode of ["light", "dark", "system"]) {
+      const { icons } = executeBootstrap({
+        storageEntries: { [APP_THEME_PREFERENCES_STORAGE_KEY]: JSON.stringify({ mode, palette }) },
+      });
+      assert.equal(icons[0].media, palette === "raft" ? "all" : "not all");
+      assert.equal(icons[1].media, palette === "solarized" ? "all" : "not all");
+    }
+  }
 });

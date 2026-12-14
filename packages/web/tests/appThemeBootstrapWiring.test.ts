@@ -14,6 +14,7 @@ test("the theme bootstrap is a fixed same-origin parser-blocking script", () => 
 
   assert.match(scriptTag, /src="\/app-theme-bootstrap\.js"/);
   assert.doesNotMatch(scriptTag, /\basync\b|\bdefer\b/);
+  assert.ok(head.indexOf('id="solarized-favicon"') < head.indexOf(scriptTag), "favicon links must exist before the bootstrap selects the palette");
   assert.ok(script.startsWith("(function applyAppThemeBootstrap("));
   assert.doesNotMatch(script, /__name|VITE_RAFT_MULTITHEME_POLICY|allowLocalOverride/);
 

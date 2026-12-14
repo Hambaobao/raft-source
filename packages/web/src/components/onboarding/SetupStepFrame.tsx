@@ -40,7 +40,7 @@ export default function SetupStepFrame({
   return (
     <DialogSurface
       render={<section />}
-      className="w-full max-w-[720px] md:h-[min(520px,calc(100dvh-3rem))]"
+      className="max-h-[calc(100dvh-2rem)] w-full max-w-[720px] md:h-[min(520px,calc(100dvh-3rem))]"
       data-testid={testId}
     >
       {title ? (

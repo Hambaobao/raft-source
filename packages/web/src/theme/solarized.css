@@ -1,0 +1,147 @@
+/* Solarized's warm paper and blue-green dark surfaces, scoped to an opt-in
+   palette. Explicit mode islands keep the appearance previews and portals in
+   their own mode. UI components continue to consume Raft's semantic tokens. */
+.solarized.light,
+.solarized .light {
+  --foreground: #243b43;
+  --foreground-muted: #425861;
+  --foreground-hint: #425861;
+  --foreground-disabled: #93a1a1;
+  --foreground-inverse: #fffbf2;
+  --foreground-link: #176d9b;
+  --foreground-on-frame: #243b43;
+  --foreground-on-frame-muted: #425861;
+  --foreground-on-frame-active: #073642;
+  --layer-canvas: #fffbf2;
+  --layer-sidebar: #f5f0e4;
+  --layer-popover: #fffbf2;
+  --layer-card: #fffbf2;
+  --layer-frame: #f5f0e4;
+  --layer-frame-active: #d4e4d7;
+  --layer-code: #f5f0e4;
+  --fill-muted: #f5f0e4;
+  --fill-strong: #e7e1d2;
+  --line-strong: #657b83;
+  --line-seam: #93a1a180;
+  --line-hairline: #93a1a140;
+  --brand-strong: #176f68;
+  --brand-soft: #d4e4d7;
+  --attention-strong: #176f68;
+  --attention-soft: #d4e4d7;
+  --info-strong: #176d9b;
+  --success-strong: #526600;
+  --warning-strong: #986600;
+  --danger-strong: #b52d2b;
+  --info-soft: #dbe4dc;
+  --success-soft: #e4e5c8;
+  --warning-soft: #f0e4bf;
+  --danger-soft: #f2dfcc;
+  --inactive-soft: #f5f0e4;
+  /* Small avatar lights need distinct hues rather than the muted status fills. */
+  --presence-online: #268b4d;
+  --presence-busy: #b87a00;
+  --presence-error: #d13b36;
+  --presence-offline: #7f8790;
+  --presence-external: #1683c3;
+}
+
+.solarized.dark,
+.solarized .dark {
+  --foreground: #93a1a1;
+  --foreground-muted: #93a1a1;
+  --foreground-hint: #93a1a1;
+  --foreground-disabled: #657b83;
+  --foreground-inverse: #002b36;
+  --foreground-link: #69b7d3;
+  --foreground-on-frame: #93a1a1;
+  --foreground-on-frame-muted: #93a1a1;
+  --foreground-on-frame-active: #002b36;
+  --layer-canvas: #002b36;
+  --layer-sidebar: #073642;
+  --layer-popover: #073642;
+  --layer-card: #073642;
+  --layer-frame: #073642;
+  --layer-frame-active: #8fc4b5;
+  --layer-code: #073642;
+  --fill-muted: #073642;
+  --fill-strong: #164552;
+  --line-strong: #839496;
+  --line-seam: #83949680;
+  --line-hairline: #83949640;
+  --brand-strong: #8fc4b5;
+  --brand-soft: #164b4b;
+  --attention-strong: #8fc4b5;
+  --attention-soft: #164b4b;
+  --info-strong: #69b7d3;
+  --success-strong: #b3bc68;
+  --warning-strong: #d6ae59;
+  --danger-strong: #ed9891;
+  --info-soft: #153f50;
+  --success-soft: #283e32;
+  --warning-soft: #3e4030;
+  --danger-soft: #483a3b;
+  --inactive-soft: #164552;
+  --presence-online: var(--success);
+  --presence-busy: var(--warning);
+  --presence-error: var(--danger);
+  --presence-offline: var(--inactive);
+  --presence-external: var(--info);
+}
+
+.solarized:is(.light, .dark),
+.solarized :is(.light, .dark) {
+  --layer-hud: #073642;
+  --foreground-on-hud: #eee8d5;
+  --foreground-on-hud-muted: #93a1a1;
+  --layer-backdrop: #002b36a6;
+  --fill-frame-pressed: color-mix(in srgb, var(--foreground) 12%, transparent);
+  --fill-pressed: color-mix(in srgb, var(--foreground) 8%, transparent);
+  --line-frame-active: var(--line-strong);
+  --ink: var(--foreground);
+  --brand-400: #a9cec0;
+  --brand-500: #8fc4b5;
+  --brand-700: var(--brand-strong);
+  --brand-edge: var(--line-strong);
+  --brand-glow: #2aa198;
+  --attention-400: #8fc4b5;
+  --attention-500: #8fc4b5;
+  --attention-700: var(--attention-strong);
+  --info: #8dc3d0;
+  --info-muted: var(--info-soft);
+  --success: #b3bc68;
+  --success-muted: var(--success-soft);
+  --warning: #d6ae59;
+  --warning-muted: var(--warning-soft);
+  --danger: #ed9891;
+  --danger-muted: var(--danger-soft);
+  --inactive: #93a1a1;
+  --sticker-ink: #002b36;
+  --sticker-paper: #fdf6e3;
+  --sticker-edge: #83949640;
+  --sticker-pressed: #002b361f;
+  --task-status-todo: var(--warning);
+  --task-status-todo-soft: var(--warning-soft);
+  --task-status-todo-strong: var(--warning-strong);
+  --task-status-in-progress: var(--info);
+  --task-status-in-progress-soft: var(--info-soft);
+  --task-status-in-progress-strong: var(--info-strong);
+  --task-status-in-review: var(--info);
+  --task-status-in-review-soft: var(--info-soft);
+  --task-status-in-review-strong: var(--info-strong);
+  --task-status-done: var(--success);
+  --task-status-done-soft: var(--success-soft);
+  --task-status-done-strong: var(--success-strong);
+  --task-status-closed: var(--inactive);
+  --task-status-closed-soft: var(--inactive-soft);
+  --task-status-closed-strong: var(--foreground-muted);
+  --elevation-float: 0 12px 32px -12px #002b3652;
+  --elevation-sticker: 4px 4px 0 #002b36;
+  --focus-ring: 0 0 0 2px var(--layer-canvas), 0 0 0 4px var(--foreground-link);
+}
+
+/* Code surfaces include the plaintext/loading path; highlighting stays on the
+   existing light/dark syntax themes, which remain readable on these surfaces. */
+:root.solarized:is(.light, .dark) {
+  --color-code-surface: var(--layer-code);
+  --color-code-foreground: var(--foreground);
+}

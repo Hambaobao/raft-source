@@ -3357,7 +3357,10 @@ export const en = {
   // --- settings: appearance (inherited from #3874 b41c72b4f, AngLee-reviewed) ---
   "settings.appearance.sectionLabel": "Appearance",
   "settings.appearance.themeTitle": "Theme",
-  "settings.appearance.themeDescription": "Choose light, dark, or follow your device. Your choice is saved on this device.",
+  "settings.appearance.themeDescription": "Choose a color palette and light, dark, or system appearance. Your choice is saved on this device.",
+  "settings.appearance.paletteAria": "Color palette",
+  "settings.appearance.palette.raft": "Raft",
+  "settings.appearance.palette.solarized": "Solarized",
   "settings.appearance.themeAria": "Appearance",
   "settings.appearance.modeLight": "Light",
   "settings.appearance.modeDark": "Dark",
