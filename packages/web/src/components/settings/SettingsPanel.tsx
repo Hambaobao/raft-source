@@ -6629,7 +6629,7 @@ export const ADMINISTRATION_VISUAL_SECTIONS = {
 export function AppearanceThemeSettingsControl() {
   const theme = useOptionalAppTheme();
   if (!theme) return null;
-  return <AppearanceThemePicker mode={theme.mode} onModeChange={theme.setMode} />;
+  return <AppearanceThemePicker mode={theme.mode} onModeChange={theme.setMode} palette={theme.palette} onPaletteChange={theme.setPalette} />;
 }
 
 /**

@@ -10,5 +10,5 @@ import AppearanceThemePicker from "../settings/AppearanceThemePicker";
 export default function DisplayStylePicker() {
   const theme = useOptionalAppTheme();
   if (!theme) return null;
-  return <AppearanceThemePicker mode={theme.mode} onModeChange={theme.setMode} size="large" />;
+  return <AppearanceThemePicker mode={theme.mode} onModeChange={theme.setMode} palette={theme.palette} onPaletteChange={theme.setPalette} size="large" />;
 }

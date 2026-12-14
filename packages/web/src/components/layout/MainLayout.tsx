@@ -106,12 +106,7 @@ import {
 } from "../../utils/threadRefNavigation";
 import { buildSidebarDisclosureRestoreState } from "./sidebarChannelFocus";
 import { useAppTheme } from "../../hooks/useAppTheme";
-import {
-  RAFT_DARK_PAPER_CHROME_COLOR,
-  RAFT_DARK_THEME_CHROME_COLOR,
-  RAFT_LIGHT_PAPER_CHROME_COLOR,
-  RAFT_LIGHT_THEME_CHROME_COLOR,
-} from "../../theme/appThemeChrome";
+import { appThemeChromeColor } from "../../theme/appThemeChrome";
 import { observeProfileOpenE2eImport } from "../../utils/profileOpenE2eTimeline";
 
 const MOBILE_TAB_BAR_SAFE_BOTTOM = "min(env(safe-area-inset-bottom, 0px), 34px)";
@@ -1599,7 +1594,7 @@ export default function MainLayout() {
   // every surface switches to the reported names together.
   useEffect(() => watchModelLabelCatalog(), []);
   const { formatMessage } = useIntl();
-  const { resolvedMode } = useAppTheme();
+  const { resolvedMode, palette } = useAppTheme();
   useEmbedParamsKeeper();
   useRightPanelUrlSync();
   useSearchContentUrlSync();
@@ -1908,9 +1903,7 @@ export default function MainLayout() {
   // header is paper. The shell wrapper paints the same surface above the
   // safe-area inset and `meta[theme-color]` follows it.
   const mobileDetailChrome = !isDesktop && !isMobileTabRoot;
-  const browserChromeColor = mobileDetailChrome
-    ? (resolvedMode === "dark" ? RAFT_DARK_PAPER_CHROME_COLOR : RAFT_LIGHT_PAPER_CHROME_COLOR)
-    : (resolvedMode === "dark" ? RAFT_DARK_THEME_CHROME_COLOR : RAFT_LIGHT_THEME_CHROME_COLOR);
+  const browserChromeColor = appThemeChromeColor(resolvedMode, palette, mobileDetailChrome);
   const shellBackgroundColor = isDesktop ? undefined : mobileDetailChrome ? "var(--layer-canvas)" : "var(--layer-frame)";
   const shellStyle = useMemo(
     () => ({ paddingTop: "env(safe-area-inset-top, 0px)", backgroundColor: shellBackgroundColor }),

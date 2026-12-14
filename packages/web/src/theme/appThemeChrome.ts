@@ -1,4 +1,5 @@
 import type { ResolvedThemeMode } from "@botiverse/raft-ui";
+import type { AppColorPalette } from "./appTheme";
 
 /**
  * The browser / OS chrome continues the app frame: the light frame is the
@@ -10,16 +11,25 @@ export const RAFT_DARK_THEME_CHROME_COLOR = "#0D0D0B";
 export const RAFT_LIGHT_PAPER_CHROME_COLOR = "#FFFFFF";
 export const RAFT_DARK_PAPER_CHROME_COLOR = "#1B1B19";
 
-export function appThemeChromeColor(resolvedMode: ResolvedThemeMode): string {
+export function appThemeChromeColor(
+  resolvedMode: ResolvedThemeMode,
+  palette: AppColorPalette = "raft",
+  paper = false,
+): string {
+  if (palette === "solarized") {
+    return resolvedMode === "dark" ? (paper ? "#002B36" : "#073642") : (paper ? "#FFFBF2" : "#F5F0E4");
+  }
+  if (paper) return resolvedMode === "dark" ? RAFT_DARK_PAPER_CHROME_COLOR : RAFT_LIGHT_PAPER_CHROME_COLOR;
   return resolvedMode === "dark" ? RAFT_DARK_THEME_CHROME_COLOR : RAFT_LIGHT_THEME_CHROME_COLOR;
 }
 
 export function applyAppThemeChromeColor(
   targetDocument: Document,
   resolvedMode: ResolvedThemeMode,
+  palette: AppColorPalette = "raft",
 ): void {
   const themeColor = targetDocument.querySelector<HTMLMetaElement>(
     'meta[name="theme-color"]',
   );
-  if (themeColor) themeColor.content = appThemeChromeColor(resolvedMode);
+  if (themeColor) themeColor.content = appThemeChromeColor(resolvedMode, palette);
 }

@@ -24,7 +24,7 @@ afterEach(() => {
   window.localStorage.clear();
   window.matchMedia = originalMatchMedia;
   useAuthStore.setState({ accessToken: null, user: null });
-  document.documentElement.classList.remove("light", "dark");
+  document.documentElement.classList.remove("light", "dark", "solarized");
   document.documentElement.style.removeProperty("color-scheme");
 });
 
@@ -77,7 +77,7 @@ test("the real Settings Appearance path saves the device preference", () => {
 
 test("Light, Dark and System are the three choices, and the choice survives a remount", () => {
   const view = render(<ProductAppearance />);
-  assert.equal(screen.getAllByRole("radio").length, 3);
+  assert.equal(within(screen.getByTestId("appearance-theme-picker")).getAllByRole("radio").length, 3);
   assert.ok(screen.getByTestId("appearance-theme-light").textContent?.includes("Light"));
   assert.ok(screen.getByTestId("appearance-theme-dark").textContent?.includes("Dark"));
   assert.ok(screen.getByTestId("appearance-theme-system").textContent?.includes("System"));
@@ -114,4 +114,53 @@ test("each card previews the Raft Design System in its own mode, whatever the pa
   // The preview is the frame → sidebar → paper ladder of the DS.
   assert.ok(lightPreview?.querySelector(".bg-layer-frame"));
   assert.ok(lightPreview?.querySelector(".bg-layer-sidebar"));
+});
+
+
+test("Solarized is selectable through Settings, preserves the mode, and survives reload and cross-tab changes", () => {
+  window.localStorage.setItem(APP_THEME_PREFERENCES_STORAGE_KEY, JSON.stringify({ mode: "dark" }));
+  const view = render(<ProductAppearance />);
+  const paletteRadio = (name: string) => within(screen.getByTestId("appearance-palette-picker")).getByRole("radio", { name });
+  fireEvent.click(paletteRadio("Solarized"));
+  assert.equal(document.documentElement.classList.contains("solarized"), true);
+  assert.equal(document.documentElement.classList.contains("dark"), true);
+  fireEvent.click(modeRadio("light"));
+  assert.deepEqual(JSON.parse(window.localStorage.getItem(APP_THEME_PREFERENCES_STORAGE_KEY) ?? "null"), { mode: "light", palette: "solarized" });
+  view.unmount();
+  render(<ProductAppearance />);
+  assert.equal(paletteRadio("Solarized").getAttribute("aria-checked"), "true");
+  assert.equal(modeRadio("light").getAttribute("aria-checked"), "true");
+  window.localStorage.setItem(APP_THEME_PREFERENCES_STORAGE_KEY, JSON.stringify({ mode: "dark", palette: "solarized" }));
+  fireEvent(window, new StorageEvent("storage", { key: APP_THEME_PREFERENCES_STORAGE_KEY }));
+  assert.equal(modeRadio("dark").getAttribute("aria-checked"), "true");
+  fireEvent.click(paletteRadio("Raft"));
+  assert.equal(document.documentElement.classList.contains("solarized"), false);
+  assert.deepEqual(JSON.parse(window.localStorage.getItem(APP_THEME_PREFERENCES_STORAGE_KEY) ?? "null"), { mode: "dark" });
+});
+
+
+test("changing palette updates tab icons and restores the Raft fallback", () => {
+  const raftIcon = document.createElement("link");
+  raftIcon.rel = "icon";
+  raftIcon.href = "/favicon.ico";
+  const solarizedIcon = document.createElement("link");
+  solarizedIcon.id = "solarized-favicon";
+  solarizedIcon.rel = "icon";
+  solarizedIcon.href = "/favicon-solarized.svg";
+  solarizedIcon.media = "not all";
+  document.head.append(raftIcon, solarizedIcon);
+  try {
+    render(<ProductAppearance />);
+    assert.equal(raftIcon.media, "all");
+    assert.equal(solarizedIcon.media, "not all");
+    fireEvent.click(screen.getByRole("radio", { name: "Solarized", exact: true }));
+    assert.equal(raftIcon.media, "not all");
+    assert.equal(solarizedIcon.media, "all");
+    fireEvent.click(screen.getByRole("radio", { name: "Raft", exact: true }));
+    assert.equal(raftIcon.media, "all");
+    assert.equal(solarizedIcon.media, "not all");
+  } finally {
+    raftIcon.remove();
+    solarizedIcon.remove();
+  }
 });

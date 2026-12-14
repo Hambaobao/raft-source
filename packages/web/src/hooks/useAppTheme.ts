@@ -1,6 +1,7 @@
 import { createContext, useContext } from "react";
 import type {
   AppAppearanceMode,
+  AppColorPalette,
   AppResolvedMode,
   AppThemePreferences,
 } from "../theme/appTheme";
@@ -12,6 +13,8 @@ export interface AppThemeContextValue {
   /** What is on screen right now. */
   resolvedMode: AppResolvedMode;
   setMode: (mode: AppAppearanceMode) => void;
+  palette: AppColorPalette;
+  setPalette: (palette: AppColorPalette) => void;
 }
 
 export const AppThemeContext = createContext<AppThemeContextValue | null>(null);
